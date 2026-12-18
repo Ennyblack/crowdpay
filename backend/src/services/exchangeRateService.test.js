@@ -42,6 +42,24 @@ describe('exchangeRateService', () => {
     Date.now = originalDateNow;
   });
 
+  it('distinguishes approximate fallback asset rates from provider observations and tracks estimated flags', async () => {
+    stubFetch(() =>
+      jsonResponse({
+        'usd-coin': { ngn: 1600 },
+        stellar: {},
+      })
+    );
+
+    const result = await getExchangeRates('NGN');
+    assert.equal(result.source, 'coingecko');
+    assert.equal(result.rates.USDC, 1600);
+    assert.equal(result.rates.USD, 1600);
+    assert.equal(result.sources.USDC, 'coingecko');
+    assert.equal(result.sources.XLM, 'fallback');
+    assert.equal(result.estimated.USDC, false);
+    assert.equal(result.estimated.XLM, true);
+  });
+
   it('fetches live rates from CoinGecko and returns approximate: true', async () => {
     const calls = stubFetch(() =>
       jsonResponse({
