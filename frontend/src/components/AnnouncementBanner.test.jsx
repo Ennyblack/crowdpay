@@ -10,6 +10,12 @@ vi.mock('../services/api', () => ({
   },
 }));
 
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (key) => key,
+  }),
+}));
+
 describe('AnnouncementBanner', () => {
   beforeEach(() => {
     localStorage.clear();
